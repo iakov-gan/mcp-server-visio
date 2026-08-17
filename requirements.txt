@@ -1,2 +1,2 @@
-mcp[cli]
+mcp[cli]>=1.6,<2
 pywin32
