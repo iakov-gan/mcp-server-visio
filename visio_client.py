@@ -264,7 +264,19 @@ class VisioClient:
         if shape_type_lower in self.SHAPE_MASTERS:
             stencil_file, master_name = self.SHAPE_MASTERS[shape_type_lower]
             stencil = self._open_stencil(stencil_file)
-            return stencil.Masters.Item(master_name)
+            try:
+                return stencil.Masters.Item(master_name)
+            except Exception:
+                # Localized Visio: Masters.Item() looks up by localized Name.
+                # NameU keeps the English universal name, so match on that.
+                for i in range(1, stencil.Masters.Count + 1):
+                    master = stencil.Masters.Item(i)
+                    try:
+                        if master.NameU.lower() == master_name.lower():
+                            return master
+                    except Exception:
+                        continue
+                raise
 
         # Try to find in any open stencil
         for i in range(1, self.app.Documents.Count + 1):
